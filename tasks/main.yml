@@ -85,8 +85,6 @@
     wait_timeout: "{{ ec2_asg_wait_timeout }}"
     health_check_type: "{{ ec2_asg_health_check_type }}"
     health_check_period: "{{ ec2_asg_health_check_grace_period }}"
-    replace_all_instances: yes
-    replace_batch_size: "{{ ec2_asg_replace_batch_size }}"
     min_size: "{{ ec2_asg_capacity_minimum }}"
     max_size: "{{ ec2_asg_capacity_maximum }}"
     desired_capacity: "{{ ec2_asg_capacity_desired }}"
@@ -95,6 +93,29 @@
     aws_access_key: "{{ aws_access_key }}"
     aws_secret_key: "{{ aws_secret_key }}"
   register: asg
+
+- name: Start instance refresh
+  amazon.aws.autoscaling_instance_refresh:
+    name: "{{ asg.auto_scaling_group_name }}"
+    state: started
+    preferences:
+      min_healthy_percentage: 100
+      max_healthy_percentage: 200
+    region: "{{ aws_region }}"
+    aws_access_key: "{{ aws_access_key }}"
+    aws_secret_key: "{{ aws_secret_key }}"
+
+- name: Wait for instance refresh to succeed
+  amazon.aws.autoscaling_instance_refresh_info:
+    name: "{{ asg.auto_scaling_group_name }}"
+    max_records: 1
+    region: "{{ aws_region }}"
+    aws_access_key: "{{ aws_access_key }}"
+    aws_secret_key: "{{ aws_secret_key }}"
+  register: refresh
+  until: refresh.instance_refreshes[0].status == "Successful"
+  retries: 120
+  delay: 10
 
 - name: Create scaling up policy
   ec2_scaling_policy:
