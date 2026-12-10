@@ -7,7 +7,7 @@
     aws_access_key: "{{ aws_access_key }}"
     aws_secret_key: "{{ aws_secret_key }}"
 
-- name: Create AMI
+- name: Create AMI from deployment instance
   amazon.aws.ec2_ami:
     name: "{{ ec2_ami_name }}"
     instance_id: "{{ ec2.instances[0].instance_id }}"
