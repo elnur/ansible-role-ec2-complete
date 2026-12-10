@@ -1,5 +1,5 @@
 - name: Shut down deployment instance
-  ec2_instance:
+  community.aws.ec2_instance:
     instance_ids: "{{ ec2.instances[0].instance_id }}"
     state: stopped
     wait: yes
@@ -8,7 +8,7 @@
     aws_secret_key: "{{ aws_secret_key }}"
 
 - name: Create AMI
-  ec2_ami:
+  amazon.aws.ec2_ami:
     name: "{{ ec2_ami_name }}"
     instance_id: "{{ ec2.instances[0].instance_id }}"
     no_reboot: yes
@@ -19,7 +19,7 @@
   register: ami
 
 - name: Terminate instance
-  ec2_instance:
+  community.aws.ec2_instance:
     instance_ids: "{{ ec2.instances[0].instance_id }}"
     state: absent
     region: "{{ aws_region }}"
@@ -27,7 +27,7 @@
     aws_secret_key: "{{ aws_secret_key }}"
 
 - name: Create autoscaling launch configuration
-  ec2_lc:
+  community.aws.ec2_lc:
     name: "{{ ec2_lc_name }}"
     image_id: "{{ ami.image_id }}"
     key_name: "{{ ec2_keypair }}"
@@ -42,7 +42,7 @@
   register: lc
 
 - name: Create target group
-  elb_target_group:
+  community.aws.elb_target_group:
     name: "{{ ec2_tg_name }}"
     vpc_id: "{{ aws_vpc_id }}"
     protocol: http
@@ -63,7 +63,7 @@
   register: tg
 
 - name: Create load balancer
-  elb_application_lb:
+  community.aws.elb_application_lb:
     name: "{{ ec2_elb_name }}"
     subnets: "{{ ec2_elb_subnets }}"
     scheme: internal
@@ -76,7 +76,7 @@
   when: ec2_elb_create and ec2_elb_name is defined and ec2_elb_name
 
 - name: Create autoscaling group
-  ec2_asg:
+  community.aws.ec2_asg:
     name: "{{ ec2_asg_name }}"
     launch_config_name: "{{ lc.name }}"
     vpc_zone_identifier: "{{ ec2_asg_subnets }}"
@@ -118,7 +118,7 @@
   delay: 10
 
 - name: Create scaling up policy
-  ec2_scaling_policy:
+  community.aws.ec2_scaling_policy:
     name: up
     asg_name: "{{ asg.auto_scaling_group_name }}"
     adjustment_type: ChangeInCapacity
@@ -128,7 +128,7 @@
     aws_secret_key: "{{ aws_secret_key }}"
 
 - name: Create scaling down policy
-  ec2_scaling_policy:
+  community.aws.ec2_scaling_policy:
     name: down
     asg_name: "{{ asg.auto_scaling_group_name }}"
     adjustment_type: ChangeInCapacity
@@ -138,7 +138,7 @@
     aws_secret_key: "{{ aws_secret_key }}"
 
 - name: Find all launch configurations
-  ec2_lc_find:
+  community.aws.ec2_lc_find:
     name_regex: "{{ ec2_base_name }}-\\d+"
     region: "{{ aws_region }}"
     aws_access_key: "{{ aws_access_key }}"
@@ -147,7 +147,7 @@
   when: ec2_base_name is defined
 
 - name: Remove old launch configurations
-  ec2_lc:
+  community.aws.ec2_lc:
     name: "{{ item.name }}"
     state: absent
     region: "{{ aws_region }}"
@@ -157,7 +157,7 @@
   when: ec2_base_name is defined
 
 - name: Find all AMIs
-  ec2_ami_info:
+  amazon.aws.ec2_ami_info:
     owner: self
     filters:
       name: "{{ ec2_base_name }}-20*"
@@ -168,7 +168,7 @@
   when: ec2_base_name is defined
 
 - name: Remove old AMIs
-  ec2_ami:
+  amazon.aws.ec2_ami:
     image_id: "{{ item.image_id }}"
     delete_snapshot: yes
     state: absent
