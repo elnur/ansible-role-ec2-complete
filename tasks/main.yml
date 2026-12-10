@@ -2,7 +2,7 @@
   amazon.aws.ec2_instance:
     instance_ids: "{{ ec2.instances[0].instance_id }}"
     state: stopped
-    wait: yes
+    wait: true
     region: "{{ aws_region }}"
     aws_access_key: "{{ aws_access_key }}"
     aws_secret_key: "{{ aws_secret_key }}"
@@ -11,8 +11,8 @@
   amazon.aws.ec2_ami:
     name: "{{ ec2_ami_name }}"
     instance_id: "{{ ec2.instances[0].instance_id }}"
-    no_reboot: yes
-    wait: yes
+    no_reboot: true
+    wait: true
     region: "{{ aws_region }}"
     aws_access_key: "{{ aws_access_key }}"
     aws_secret_key: "{{ aws_secret_key }}"
@@ -35,7 +35,7 @@
     instance_type: "{{ ec2_lc_instance_type }}"
     instance_profile_name: "{{ ec2_lc_instance_profile }}"
     instance_monitoring: "{{ ec2_lc_detailed_monitoring }}"
-    ebs_optimized: yes
+    ebs_optimized: true
     region: "{{ aws_region }}"
     aws_access_key: "{{ aws_access_key }}"
     aws_secret_key: "{{ aws_secret_key }}"
@@ -48,7 +48,7 @@
     protocol: http
     port: 8080
     state: present
-    modify_targets: no
+    modify_targets: false
     health_check_protocol: http
     health_check_port: 8090
     health_check_interval: "{{ ec2_elb_health_check_interval }}"
@@ -170,7 +170,7 @@
 - name: Remove old AMIs
   amazon.aws.ec2_ami:
     image_id: "{{ item.image_id }}"
-    delete_snapshot: yes
+    delete_snapshot: true
     state: absent
     region: "{{ aws_region }}"
     aws_access_key: "{{ aws_access_key }}"
