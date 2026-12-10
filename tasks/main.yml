@@ -1,5 +1,5 @@
 - name: Shut down deployment instance
-  community.aws.ec2_instance:
+  amazon.aws.ec2_instance:
     instance_ids: "{{ ec2.instances[0].instance_id }}"
     state: stopped
     wait: yes
@@ -19,7 +19,7 @@
   register: ami
 
 - name: Terminate instance
-  community.aws.ec2_instance:
+  amazon.aws.ec2_instance:
     instance_ids: "{{ ec2.instances[0].instance_id }}"
     state: absent
     region: "{{ aws_region }}"
@@ -27,7 +27,7 @@
     aws_secret_key: "{{ aws_secret_key }}"
 
 - name: Create autoscaling launch configuration
-  community.aws.ec2_lc:
+  community.aws.autoscaling_launch_config:
     name: "{{ ec2_lc_name }}"
     image_id: "{{ ami.image_id }}"
     key_name: "{{ ec2_keypair }}"
@@ -63,7 +63,7 @@
   register: tg
 
 - name: Create load balancer
-  community.aws.elb_application_lb:
+  amazon.aws.elb_application_lb:
     name: "{{ ec2_elb_name }}"
     subnets: "{{ ec2_elb_subnets }}"
     scheme: internal
@@ -76,7 +76,7 @@
   when: ec2_elb_create and ec2_elb_name is defined and ec2_elb_name
 
 - name: Create autoscaling group
-  community.aws.ec2_asg:
+  amazon.aws.autoscaling_group:
     name: "{{ ec2_asg_name }}"
     launch_config_name: "{{ lc.name }}"
     vpc_zone_identifier: "{{ ec2_asg_subnets }}"
@@ -118,7 +118,7 @@
   delay: 10
 
 - name: Create scaling up policy
-  community.aws.ec2_scaling_policy:
+  community.aws.autoscaling_policy:
     name: up
     asg_name: "{{ asg.auto_scaling_group_name }}"
     adjustment_type: ChangeInCapacity
@@ -128,7 +128,7 @@
     aws_secret_key: "{{ aws_secret_key }}"
 
 - name: Create scaling down policy
-  community.aws.ec2_scaling_policy:
+  community.aws.autoscaling_policy:
     name: down
     asg_name: "{{ asg.auto_scaling_group_name }}"
     adjustment_type: ChangeInCapacity
@@ -138,7 +138,7 @@
     aws_secret_key: "{{ aws_secret_key }}"
 
 - name: Find all launch configurations
-  community.aws.ec2_lc_find:
+  community.aws.autoscaling_launch_config_find:
     name_regex: "{{ ec2_base_name }}-\\d+"
     region: "{{ aws_region }}"
     aws_access_key: "{{ aws_access_key }}"
@@ -147,7 +147,7 @@
   when: ec2_base_name is defined
 
 - name: Remove old launch configurations
-  community.aws.ec2_lc:
+  community.aws.autoscaling_launch_config:
     name: "{{ item.name }}"
     state: absent
     region: "{{ aws_region }}"
